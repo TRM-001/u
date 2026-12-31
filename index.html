@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 · For বৃষ্টি — From T.R.M</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Noto Serif Bengali, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Noto+Serif+Bengali:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-deep: #07070b;
+      --bg-plum: #120c14;
+      --crimson: #c93b52;
+      --rose-gold: #e8b4bc;
+      --lantern-amber: #f3c98b;
+      --glass-bg: rgba(18, 12, 20, 0.52);
+      --glass-border: rgba(232, 180, 188, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(165deg, var(--bg-deep) 0%, #0d0911 50%, var(--bg-plum) 100%);
+      background-attachment: fixed;
+      color: #f6eff2;
+      font-family: 'Inter', 'Noto Serif Bengali', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-cormorant {
+      font-family: 'Cormorant Garamond', 'Noto Serif Bengali', serif;
+    }
+
+    .font-bengali {
+      font-family: 'Noto Serif Bengali', 'Cormorant Garamond', serif;
+    }
+
+    /* Fullscreen atmospheric canvas */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    /* Ambient vignette & subtle warm glows */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% -8%, rgba(201, 59, 82, 0.18), transparent 72%),
+        radial-gradient(ellipse 50% 42% at 86% 68%, rgba(243, 201, 139, 0.08), transparent 68%),
+        radial-gradient(ellipse 46% 42% at 14% 78%, rgba(201, 59, 82, 0.1), transparent 68%),
+        radial-gradient(circle at 50% 50%, transparent 48%, rgba(5, 4, 9, 0.72) 100%);
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .content-layer a,
+    .content-layer button,
+    .content-layer input,
+    .interactive-surface {
+      pointer-events: auto;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Shimmering luminous serif title */
+    .luminous-title {
+      background: linear-gradient(
+        118deg,
+        #fff5f6 0%,
+        #e8b4bc 28%,
+        #f3c98b 52%,
+        #e8b4bc 76%,
+        #fff5f6 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 8s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: 220% center;
+      }
+    }
+
+    /* Hidden blessings container until tapped */
+    .blessings-collapsible {
+      display: none;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(18px);
+      transition: max-height 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.85s ease,
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  padding 0.8s ease;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    .blessings-collapsible.blessings-unlocked.open {
+      display: block;
+      max-height: 2200px;
+      opacity: 1;
+      transform: translateY(0);
+      padding-top: 6rem !important;
+      padding-bottom: 6rem !important;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D-tilt Blessing Cards */
+    .blessing-card {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, border-color 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .blessing-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(201, 59, 82, 0.14),
+        rgba(243, 201, 139, 0.08) 40%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .blessing-card:hover::before {
+      opacity: 1;
+    }
+
+    .blessing-card:hover {
+      border-color: rgba(243, 201, 139, 0.36);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.62),
+        0 0 30px rgba(201, 59, 82, 0.16);
+    }
+
+    /* Primary Celebrate button */
+    .btn-celebrate {
+      background: linear-gradient(135deg, #8e2438 0%, #c93b52 50%, #c8944f 100%);
+      box-shadow:
+        0 10px 32px rgba(201, 59, 82, 0.38),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.3s ease;
+    }
+
+    .btn-celebrate:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 14px 40px rgba(201, 59, 82, 0.5),
+        0 0 24px rgba(243, 201, 139, 0.3);
+    }
+
+    .btn-celebrate:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Interactive Crimson Wax-Sealed Envelope */
+    .envelope-stage {
+      perspective: 1400px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(92vw, 430px);
+      height: 270px;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-wrapper:hover:not(.opened) {
+      transform: translateY(-6px) scale(1.015);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #270e18 0%, #150911 100%);
+      border: 1px solid rgba(232, 180, 188, 0.26);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.72),
+        0 0 42px rgba(201, 59, 82, 0.16);
+      overflow: hidden;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 155px;
+      background: linear-gradient(160deg, #431424 0%, #260b14 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-top: 1px solid rgba(243, 201, 139, 0.32);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+    }
+
+    .envelope-front-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, #2e0f1a 0%, #190912 100%);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+      z-index: 3;
+      border-radius: 18px;
+    }
+
+    .envelope-front-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(235deg, #33101d 0%, #180811 100%);
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+      z-index: 3;
+      border-radius: 18px;
+    }
+
+    .envelope-front-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #220b14 0%, #381220 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      z-index: 3;
+      border-radius: 18px;
+      border-bottom: 1px solid rgba(232, 180, 188, 0.2);
+    }
+
+    /* Crimson Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 132px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #d84b62 0%, #a5243a 58%, #4d0e1a 100%);
+      border: 2px solid rgba(243, 201, 139, 0.45);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        0 0 22px rgba(201, 59, 82, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.24);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+    }
+
+    .wax-seal::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(243, 201, 139, 0.42);
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      transform: translate(-50%, -50%) scale(1.45) rotate(20deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Letter reveal */
+    .letter-card {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transform: translateY(-18px) scale(0.97);
+      transition: opacity 0.9s ease 0.35s,
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s,
+                  max-height 1s ease;
+    }
+
+    .letter-card.revealed {
+      opacity: 1;
+      max-height: 1200px;
+      transform: translateY(0) scale(1);
+    }
+
+    .paper-texture {
+      background:
+        radial-gradient(ellipse at top right, rgba(243, 201, 139, 0.08), transparent 55%),
+        radial-gradient(ellipse at bottom left, rgba(201, 59, 82, 0.1), transparent 55%),
+        linear-gradient(165deg, rgba(22, 15, 24, 0.96) 0%, rgba(12, 9, 16, 0.98) 100%);
+      border: 1px solid rgba(243, 201, 139, 0.28);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.72),
+        inset 0 0 40px rgba(201, 59, 82, 0.06);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07070b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(to bottom, #c93b52, #f3c98b);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="selection:bg-[#c93b52]/40 selection:text-[#f3c98b]">
+  <!-- Interactive Multi-Layer Canvas: Rain + Bokeh + Fireworks + Wish Lanterns -->
+  <canvas id="sky-canvas" aria-label="Interactive midnight sky with falling rain, fireworks, and blessing lanterns"></canvas>
+  <div class="ambient-glow"></div>
+
+  <!-- Main Content Layer -->
+  <main class="content-layer w-full min-h-screen flex flex-col">
+
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center px-5 py-16 text-center">
+      <div class="max-w-4xl mx-auto">
+        <!-- Dedication pill -->
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel mb-7 reveal visible">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#c93b52] animate-pulse shadow-[0_0_10px_#c93b52]"></span>
+          <span class="text-[11px] sm:text-xs tracking-[0.24em] uppercase text-[#e8b4bc]/90 font-medium">
+            For <span class="font-bengali tracking-normal text-sm text-[#f3c98b]">বৃষ্টি</span> · From T.R.M
+          </span>
+        </div>
+
+        <!-- Luminous Serif "2027" -->
+        <h1 class="font-cinzel text-7xl sm:text-8xl md:text-9xl font-semibold tracking-[0.1em] leading-none luminous-title drop-shadow-[0_6px_30px_rgba(201,59,82,0.32)]">
+          2027
+        </h1>
+
+        <!-- Subtle Bengali Subtitle -->
+        <p class="font-bengali text-xl sm:text-2xl md:text-3xl text-[#e8b4bc] mt-4 tracking-wide font-light">
+          নতুন বছরের শুভেচ্ছা ও আশীর্বাদ
+        </p>
+
+        <p class="font-cormorant italic text-lg sm:text-xl text-[#f6eff2]/72 max-w-2xl mx-auto mt-4 mb-10 leading-relaxed">
+          “A quiet sky of rain, warm lanterns, and sincere prayers — wishing you peace, good health, and gentle light through every day ahead.”
+        </p>
+
+        <!-- Live Countdown to Jan 1, 2027 00:00:00 -->
+        <div id="countdown-container" class="glass-panel rounded-2xl p-4 sm:p-6 inline-grid grid-cols-4 gap-3 sm:gap-6 mb-10 border border-[#f3c98b]/20">
+          <div class="flex flex-col items-center px-2 sm:px-4">
+            <span id="cd-days" class="font-cinzel text-2xl sm:text-4xl font-semibold text-[#f3c98b] tabular-nums">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#e8b4bc]/60 mt-1">Days</span>
+          </div>
+          <div class="flex flex-col items-center px-2 sm:px-4 border-l border-white/10">
+            <span id="cd-hours" class="font-cinzel text-2xl sm:text-4xl font-semibold text-[#f3c98b] tabular-nums">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#e8b4bc]/60 mt-1">Hours</span>
+          </div>
+          <div class="flex flex-col items-center px-2 sm:px-4 border-l border-white/10">
+            <span id="cd-minutes" class="font-cinzel text-2xl sm:text-4xl font-semibold text-[#f3c98b] tabular-nums">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#e8b4bc]/60 mt-1">Mins</span>
+          </div>
+          <div class="flex flex-col items-center px-2 sm:px-4 border-l border-white/10">
+            <span id="cd-seconds" class="font-cinzel text-2xl sm:text-4xl font-semibold text-[#e8b4bc] tabular-nums">00</span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-[#e8b4bc]/60 mt-1">Secs</span>
+          </div>
+        </div>
+
+        <div id="newyear-banner" class="hidden mb-10 glass-panel rounded-2xl px-6 py-4 inline-block border border-[#f3c98b]/35">
+          <p class="font-cormorant italic text-xl sm:text-2xl text-[#f3c98b]">
+            ✨ শুভ নববর্ষ ২০২৭ — May this year be extraordinarily kind to you, Princess ✨
+          </p>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button
+            id="btn-celebrate-2027"
+            class="btn-celebrate px-8 py-4 rounded-full text-sm sm:text-base font-medium tracking-[0.14em] uppercase text-white flex items-center gap-2.5"
+          >
+            <span>Celebrate 2027</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+            </svg>
+          </button>
+
+          <button
+            id="btn-read-blessings"
+            type="button"
+            aria-expanded="false"
+            aria-controls="blessings"
+            class="px-7 py-4 rounded-full glass-panel text-sm tracking-[0.14em] uppercase text-[#e8b4bc]/95 hover:text-[#f3c98b] hover:border-[#f3c98b]/50 transition shadow-[0_0_24px_rgba(243,201,139,0.14)] flex items-center gap-2"
+          >
+            <span>🔒</span>
+            <span id="btn-read-blessings-label">Read the Blessings</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-[#e8b4bc]/45 mt-8 tracking-wider">
+          Tap or click anywhere on the sky for fireworks 🎆 · Move cursor to ripple the rain 🌧️
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. STRICTLY LOCKED 3D-TILT BLESSINGS SECTION (Only revealed on explicit button tap) -->
+    <section
+      id="blessings"
+      data-unlocked="false"
+      class="blessings-collapsible px-5 sm:px-8 max-w-5xl mx-auto w-full"
+      aria-hidden="true"
+    >
+      <div class="text-center mb-16 blessings-reveal">
+        <span class="text-xs uppercase tracking-[0.28em] text-[#f3c98b]/80 font-medium">✨ Sincere Wishes for 2027 🌸</span>
+        <h2 class="font-cinzel text-3xl sm:text-5xl font-semibold mt-3 luminous-title">
+          Blessings for <span class="italic font-cormorant tracking-normal">Princess</span> 👑
+        </h2>
+        <p class="font-bengali text-[#e8b4bc]/75 text-base sm:text-lg mt-3">
+          নতুন বছরের প্রতিটি দিন আমার cute little bachha mey-র জন্য শান্তি, সুস্থতা আর আলো নিয়ে আসুক। 🕯️✨
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Card 1: Peace & Stillness -->
+        <article class="blessing-card blessings-reveal interactive-surface glass-panel rounded-3xl p-8">
+          <div class="flex items-center justify-between mb-5">
+            <span class="font-cinzel text-xs tracking-[0.24em] text-[#f3c98b]/80">I · PEACE &amp; STILLNESS</span>
+            <span class="text-lg opacity-90">🌧️🌙</span>
+          </div>
+          <h3 class="font-bengali text-2xl sm:text-3xl text-[#fff5f6] font-medium mb-3">
+            শান্তি ও স্বস্তি
+          </h3>
+          <p class="font-cormorant text-lg sm:text-xl text-[#f6eff2]/80 leading-relaxed">
+            May every storm pass lightly and every quiet morning bring you calm. 🍃
+          </p>
+        </article>
+
+        <!-- Card 2: Health & Protection -->
+        <article class="blessing-card blessings-reveal interactive-surface glass-panel rounded-3xl p-8">
+          <div class="flex items-center justify-between mb-5">
+            <span class="font-cinzel text-xs tracking-[0.24em] text-[#f3c98b]/80">II · HEALTH &amp; PROTECTION</span>
+            <span class="text-lg opacity-90">🕯️🛡️</span>
+          </div>
+          <h3 class="font-bengali text-2xl sm:text-3xl text-[#fff5f6] font-medium mb-3">
+            সুস্থতা ও সুরক্ষা
+          </h3>
+          <p class="font-cormorant text-lg sm:text-xl text-[#f6eff2]/80 leading-relaxed">
+            May you always be shielded from harm, surrounded by warmth, strength, and good health. 🌷
+          </p>
+        </article>
+
+        <!-- Card 3: Dreams & Growth -->
+        <article class="blessing-card blessings-reveal interactive-surface glass-panel rounded-3xl p-8">
+          <div class="flex items-center justify-between mb-5">
+            <span class="font-cinzel text-xs tracking-[0.24em] text-[#f3c98b]/80">III · DREAMS &amp; GROWTH</span>
+            <span class="text-lg opacity-90">🏮🌱</span>
+          </div>
+          <h3 class="font-bengali text-2xl sm:text-3xl text-[#fff5f6] font-medium mb-3">
+            স্বপ্ন ও সাফল্য
+          </h3>
+          <p class="font-cormorant text-lg sm:text-xl text-[#f6eff2]/80 leading-relaxed">
+            May the paths you choose open with clarity, and may every hard-earned dream bloom at the right time. 🌟
+          </p>
+        </article>
+
+        <!-- Card 4: Grace & Joy -->
+        <article class="blessing-card blessings-reveal interactive-surface glass-panel rounded-3xl p-8">
+          <div class="flex items-center justify-between mb-5">
+            <span class="font-cinzel text-xs tracking-[0.24em] text-[#f3c98b]/80">IV · GRACE &amp; JOY</span>
+            <span class="text-lg opacity-90">✨💖</span>
+          </div>
+          <h3 class="font-bengali text-2xl sm:text-3xl text-[#fff5f6] font-medium mb-3">
+            আনন্দ ও আলো
+          </h3>
+          <p class="font-cormorant text-lg sm:text-xl text-[#f6eff2]/80 leading-relaxed">
+            May your smile never lose its ease, and may 2027 bring you people and moments worthy of your heart. 🥂
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE CRIMSON WAX-SEALED ENVELOPE -->
+    <section id="letter" class="py-24 px-5 sm:px-8 max-w-4xl mx-auto w-full text-center">
+      <div class="reveal mb-12">
+        <span class="text-xs uppercase tracking-[0.28em] text-[#f3c98b]/80 font-medium">A Quiet Note</span>
+        <h2 class="font-cinzel text-3xl sm:text-4xl font-semibold mt-3 luminous-title">
+          Break the Crimson Seal
+        </h2>
+        <p class="text-sm sm:text-base text-[#e8b4bc]/65 mt-2">
+          Tap the envelope below to open a heartfelt note written for the New Year.
+        </p>
+      </div>
+
+      <!-- Envelope -->
+      <div class="envelope-stage reveal">
+        <div id="envelope" class="envelope-wrapper interactive-surface" role="button" tabindex="0" aria-label="Open sealed letter for বৃষ্টি">
+          <div class="envelope-back"></div>
+          <div class="envelope-front-left"></div>
+          <div class="envelope-front-right"></div>
+          <div class="envelope-front-bottom"></div>
+          <div class="envelope-flap"></div>
+
+          <!-- Label on envelope -->
+          <div class="absolute bottom-6 left-0 right-0 text-center z-10 pointer-events-none">
+            <p class="font-cormorant italic text-[#f3c98b]/90 text-xl sm:text-2xl tracking-wide drop-shadow">
+              For <span class="font-bengali not-italic font-medium text-[#fff5f6]">বৃষ্টি</span>
+            </p>
+          </div>
+
+          <!-- Crimson Wax Seal -->
+          <div class="wax-seal" aria-hidden="true">
+            <span class="font-cinzel text-xs font-bold tracking-widest text-[#f3c98b] drop-shadow">T.R.M</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unfolded Letter -->
+      <div id="letter-content" class="letter-card mt-10 mx-auto max-w-2xl">
+        <div class="paper-texture rounded-3xl p-7 sm:p-12 text-left relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-[#f3c98b]/20 pb-4 mb-6">
+            <span class="font-cinzel text-xs tracking-[0.26em] text-[#f3c98b]/80 uppercase">Jan 1, 2027 · 🎆</span>
+            <span class="text-[#c93b52] text-sm">✦ 💖</span>
+          </div>
+
+          <h3 class="font-cormorant italic text-2xl sm:text-3xl text-[#fff5f6] mb-6">
+            Dear <span class="text-[#f3c98b]">Princess</span> 👑,
+          </h3>
+
+          <div class="space-y-4 font-cormorant text-lg sm:text-xl text-[#f6eff2]/85 leading-relaxed">
+            <p>
+              As 2027 begins, I wanted to leave you a quiet space filled with warmth, rain, and sincere prayers—nothing loud, no expectations, just genuine goodwill for my cute little girl. 🌧️✨
+            </p>
+            <p>
+              You already know how deeply I care about you, and the grace and kindness with which you understand that means more to me than words easily carry. I respect you completely, and my only wish for you in this new year is that life meets you with the same gentleness you bring to others. 🌸
+            </p>
+            <p>
+              May you stay protected, healthy, and at peace. May your days be light, your efforts rewarded, and your heart always surrounded by people and moments truly worthy of it. 🕯️💛
+            </p>
+            <p class="font-bengali text-[#f3c98b] text-lg sm:text-xl pt-2 leading-relaxed">
+              “ভালো থেকো, সুস্থ থেকো, তোমার সব স্বপ্ন পূরণ হোক — শুভ নববর্ষ ২০২৭, my cute little girl.” 🏮✨
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-[#f3c98b]/20 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-[#e8b4bc]/60">With sincere blessings, 💌</p>
+              <p class="font-cinzel text-xl sm:text-2xl text-[#f3c98b] mt-1 tracking-widest">— T.R.M</p>
+            </div>
+            <button
+              id="btn-sparkle-again"
+              class="px-4 py-2 rounded-full text-xs uppercase tracking-widest glass-panel text-[#f3c98b] hover:border-[#f3c98b]/50 transition whitespace-nowrap"
+            >
+              Light the Sky ✨🎆
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 pb-28 text-center text-xs text-[#e8b4bc]/40 tracking-[0.2em] uppercase">
+      Dedicated with goodwill to <span class="font-cormorant italic text-[#f3c98b]/85 tracking-normal text-sm">Princess</span> ✨ · 2027 · T.R.M
+    </footer>
+  </main>
+
+  <!-- Floating Glassmorphism Control Bar -->
+  <div
+    class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-1.5 sm:gap-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.72)] border border-[#f3c98b]/20 max-w-[95vw]"
+    aria-label="Sky controls"
+  >
+    <!-- Rain Intensity Toggle: Gentle / Steady / Still -->
+    <button
+      id="ctrl-rain"
+      class="px-3 py-2 rounded-full text-xs font-medium text-[#f6eff2]/90 hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap"
+      title="Cycle Rainfall Intensity"
+    >
+      <span>🌧️</span>
+      <span id="rain-label" class="hidden sm:inline">Rain: Gentle</span>
+    </button>
+
+    <div class="w-px h-5 bg-white/15"></div>
+
+    <!-- Launch Fireworks -->
+    <button
+      id="ctrl-firework"
+      class="px-3 py-2 rounded-full text-xs font-medium text-[#f3c98b] hover:bg-[#f3c98b]/15 transition flex items-center gap-1.5 whitespace-nowrap"
+      title="Launch Fireworks"
+    >
+      <span>🎆</span>
+      <span class="hidden sm:inline">Fireworks</span>
+    </button>
+
+    <div class="w-px h-5 bg-white/15"></div>
+
+    <!-- Ambient Audio Toggle (Muted by default) -->
+    <button
+      id="ctrl-audio"
+      class="px-3 py-2 rounded-full text-xs font-medium text-[#e8b4bc]/80 hover:bg-white/10 transition flex items-center gap-1.5 whitespace-nowrap"
+      title="Toggle Ambient Rain & Chimes"
+    >
+      <span id="audio-icon">🔇</span>
+      <span id="audio-label" class="hidden sm:inline">Sound Off</span>
+    </button>
+
+    <div class="w-px h-5 bg-white/15"></div>
+
+    <!-- Release a Blessing Lantern -->
+    <button
+      id="ctrl-lantern"
+      class="px-3.5 py-2 rounded-full text-xs font-medium bg-gradient-to-r from-[#a5243a]/90 to-[#c8944f]/90 text-white hover:from-[#c93b52] hover:to-[#f3c98b] hover:text-[#120c14] transition flex items-center gap-1.5 whitespace-nowrap shadow-[0_0_16px_rgba(201,59,82,0.3)]"
+      title="Release a Blessing Lantern"
+    >
+      <span>🏮</span>
+      <span>Blessing Lantern</span>
+    </button>
+  </div>
+
+  <!-- Blessing Lantern Modal -->
+  <div
+    id="lantern-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center px-4 bg-black/65 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lantern-modal-title"
+  >
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full max-w-md border border-[#f3c98b]/30 relative">
+      <button
+        id="lantern-close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-[#e8b4bc]/60 hover:text-white hover:bg-white/10 transition"
+        aria-label="Close lantern modal"
+      >
+        ✕
+      </button>
+
+      <div class="text-center mb-5">
+        <span class="text-3xl">🏮✨</span>
+        <h3 id="lantern-modal-title" class="font-cinzel text-xl sm:text-2xl text-[#f3c98b] mt-2">
+          Release a Blessing Lantern
+        </h3>
+        <p class="text-xs sm:text-sm text-[#e8b4bc]/75 mt-1">
+          Add an optional wish or blessing for 2027 and watch your lantern rise through the rain. 🌧️
+        </p>
+      </div>
+
+      <form id="lantern-form" class="space-y-4">
+        <input
+          id="lantern-input"
+          type="text"
+          maxlength="48"
+          placeholder="e.g., Peace, good health & bright days..."
+          class="w-full px-4 py-3 rounded-2xl bg-black/45 border border-[#f3c98b]/25 text-[#fff5f6] placeholder-[#e8b4bc]/35 focus:outline-none focus:border-[#f3c98b]/70 text-sm"
+        />
+        <button
+          type="submit"
+          class="w-full btn-celebrate py-3 rounded-full text-xs sm:text-sm uppercase tracking-[0.18em] font-medium text-white"
+        >
+          Release Into the Sky
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div
+    id="toast"
+    class="fixed top-6 left-1/2 -translate-x-1/2 z-50 glass-panel px-5 py-2.5 rounded-full text-xs sm:text-sm text-[#f3c98b] border border-[#f3c98b]/30 opacity-0 pointer-events-none transition-all duration-500 -translate-y-4"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------
+       * 1. TOAST HELPER
+       * ----------------------------------------- */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0', '-translate-y-4');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+          toastEl.classList.add('opacity-0', '-translate-y-4');
+        }, 2800);
+      }
+
+      /* -----------------------------------------
+       * 2. MULTI-LAYER 60FPS CANVAS ENGINE
+       *    - Parallax bokeh stars
+       *    - Falling rain (বৃষ্টি) with cursor/touch ripple
+       *    - Click-anywhere fireworks with fading rings
+       *    - Rising blessing lanterns
+       * ----------------------------------------- */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+      let rainMode = 0; // 0: Gentle, 1: Steady, 2: Still
+      const rainModes = [
+        { label: 'Rain: Gentle', count: 95, speedMult: 1, driftMult: 1, width: 1 },
+        { label: 'Rain: Steady', count: 195, speedMult: 1.32, driftMult: 1.4, width: 1.25 },
+        { label: 'Rain: Still', count: 0, speedMult: 0, driftMult: 0, width: 0 },
+      ];
+
+      let stars = [];
+      let raindrops = [];
+      let particles = [];
+      let rings = [];
+      let lanterns = [];
+      let ripples = [];
+
+      const palette = ['#e8b4bc', '#f3c98b', '#c93b52', '#fff1f2', '#f7d8a8'];
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initStars();
+        initRain();
+      }
+
+      function initStars() {
+        const count = Math.min(Math.floor((width * height) / 14500), 105);
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.2 + 0.6,
+          depth: Math.random() * 0.8 + 0.2,
+          alpha: Math.random() * 0.55 + 0.15,
+          phase: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 0.12,
+          driftY: (Math.random() - 0.5) * 0.08,
+          rgb: Math.random() > 0.45 ? '243, 201, 139' : '232, 180, 188',
+        }));
+      }
+
+      function createRaindrop(randomY = false) {
+        return {
+          x: Math.random() * (width + 80) - 40,
+          y: randomY ? Math.random() * height : -20 - Math.random() * 120,
+          len: Math.random() * 18 + 12,
+          speed: Math.random() * 5.5 + 8.5,
+          opacity: Math.random() * 0.25 + 0.08,
+          drift: -1.0 - Math.random() * 0.75,
+        };
+      }
+
+      function initRain() {
+        const target = rainModes[rainMode].count;
+        raindrops = Array.from({ length: target }, () => createRaindrop(true));
+      }
+
+      function spawnRipple(x, y) {
+        ripples.push({ x, y, r: 4, alpha: 0.45 });
+      }
+
+      function launchFirework(x, y, power = 1) {
+        const count = Math.floor((40 + Math.random() * 24) * power);
+        const primary = palette[Math.floor(Math.random() * palette.length)];
+        const secondary = palette[Math.floor(Math.random() * palette.length)];
+
+        // Soft fading ring on burst
+        rings.push({
+          x,
+          y,
+          r: 6,
+          maxR: (68 + Math.random() * 34) * power,
+          alpha: 0.52,
+          color: primary,
+        });
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+          const speed = (Math.random() * 3.6 + 1.3) * power;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.011 + Math.random() * 0.013,
+            size: Math.random() * 2.4 + 1.0,
+            color: i % 2 === 0 ? primary : secondary,
+            gravity: 0.045,
+            type: 'spark',
+          });
+        }
+        if (audioEnabled) {
+          playFireworkSound(power);
+          if (Math.random() > 0.45) playChime();
+        }
+      }
+
+      function launchLantern(text) {
+        lanterns.push({
+          x: width * (0.18 + Math.random() * 0.64),
+          y: height + 30,
+          vy: -(0.6 + Math.random() * 0.42),
+          swayPhase: Math.random() * Math.PI * 2,
+          swayAmp: 0.35 + Math.random() * 0.35,
+          size: 16 + Math.random() * 7,
+          text: text || '',
+        });
+        showToast('Your blessing lantern is rising into the 2027 sky 🏮');
+      }
+
+      function fireworksFinale() {
+        const bursts = 6;
+        for (let i = 0; i < bursts; i++) {
+          setTimeout(() => {
+            if (audioEnabled) playRocketWhoosh();
+            const x = width * (0.15 + Math.random() * 0.7);
+            const y = height * (0.15 + Math.random() * 0.38);
+            setTimeout(() => launchFirework(x, y, 1.2), 160);
+          }, i * 340);
+        }
+      }
+
+      /* -----------------------------------------
+       * 3. RENDER LOOP
+       * ----------------------------------------- */
+      let time = 0;
+      function animate() {
+        time += 0.016;
+        ctx.clearRect(0, 0, width, height);
+
+        // A. Drifting Bokeh Stars with parallax
+        const px = (pointer.x / (width || 1) - 0.5) * 22;
+        const py = (pointer.y / (height || 1) - 0.5) * 22;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.driftX;
+          s.y += s.driftY;
+          if (s.x < -10) s.x = width + 10;
+          if (s.x > width + 10) s.x = -10;
+          if (s.y < -10) s.y = height + 10;
+          if (s.y > height + 10) s.y = -10;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(time * 1.6 + s.phase);
+          const sx = s.x - px * s.depth;
+          const sy = s.y - py * s.depth;
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r * (1 + (twinkle - 0.65) * 0.3), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.rgb}, ${s.alpha * twinkle})`;
+          ctx.fill();
+        }
+
+        // B. Falling Rain (বৃষ্টি) with cursor/touch ripple deflection
+        const mode = rainModes[rainMode];
+        if (mode.count > 0) {
+          ctx.lineWidth = mode.width;
+          ctx.lineCap = 'round';
+          for (let i = 0; i < raindrops.length; i++) {
+            const d = raindrops[i];
+
+            if (pointer.active) {
+              const dx = d.x - pointer.x;
+              const dy = d.y - pointer.y;
+              const distSq = dx * dx + dy * dy;
+              if (distSq < 12000 && distSq > 1) {
+                const dist = Math.sqrt(distSq);
+                d.x += (dx / dist) * (1 - dist / 110) * 3.0;
+              }
+            }
+
+            d.x += d.drift * mode.driftMult;
+            d.y += d.speed * mode.speedMult;
+
+            if (d.y > height + 20 || d.x < -50) {
+              raindrops[i] = createRaindrop(false);
+              continue;
+            }
+
+            const grad = ctx.createLinearGradient(d.x, d.y, d.x - d.drift * 2, d.y - d.len);
+            grad.addColorStop(0, `rgba(232, 180, 188, ${d.opacity})`);
+            grad.addColorStop(1, 'rgba(232, 180, 188, 0)');
+            ctx.strokeStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - d.drift * 2, d.y - d.len);
+            ctx.stroke();
+          }
+        }
+
+        // Soft click ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.r += 2.1;
+          r.alpha -= 0.015;
+          if (r.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(232, 180, 188, ${r.alpha * 0.45})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Firework expanding fading rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const ring = rings[i];
+          ring.r += (ring.maxR - ring.r) * 0.075 + 0.6;
+          ring.alpha -= 0.016;
+          if (ring.alpha <= 0) {
+            rings.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(ring.alpha, 0);
+          ctx.strokeStyle = ring.color;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // C. Rising Blessing Lanterns
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.y += l.vy;
+          l.x += Math.sin(time * 1.3 + l.swayPhase) * l.swayAmp;
+
+          if (l.y < -80) {
+            lanterns.splice(i, 1);
+            continue;
+          }
+
+          const glow = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, l.size * 2.8);
+          glow.addColorStop(0, 'rgba(243, 201, 139, 0.55)');
+          glow.addColorStop(0.5, 'rgba(201, 59, 82, 0.14)');
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(l.x, l.y, l.size * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.roundRect(l.x - l.size * 0.55, l.y - l.size * 0.7, l.size * 1.1, l.size * 1.35, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#d99b4f';
+          ctx.fillRect(l.x - l.size * 0.25, l.y + l.size * 0.6, l.size * 0.5, 3);
+
+          if (l.text) {
+            ctx.font = '12px "Inter", "Noto Serif Bengali", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(243, 201, 139, 0.88)';
+            ctx.fillText(l.text, l.x, l.y - l.size * 1.05);
+          }
+        }
+
+        // D. Sparks & Petals
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.life -= p.decay;
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(p.life, 0);
+          ctx.fillStyle = p.color;
+
+          if (p.type === 'petal') {
+            p.rot += p.vRot;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      /* -----------------------------------------
+       * 4. POINTER & TOUCH INTERACTIONS
+       * ----------------------------------------- */
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+        spawnRipple(e.clientX, e.clientY);
+        launchFirework(e.clientX, e.clientY, 0.95);
+      });
+
+      /* -----------------------------------------
+       * 5. WEB AUDIO API (Muted by Default)
+       *    Synthesizes soft rain + gentle chimes
+       * ----------------------------------------- */
+      let audioCtx = null;
+      let rainGain = null;
+      let audioEnabled = false;
+
+      function initAudio() {
+        if (audioCtx) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        audioCtx = new AudioContext();
+
+        const bufferSize = audioCtx.sampleRate * 2;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          output[i] = (b0 + b1 + b2) * 0.45;
+        }
+        const rainSource = audioCtx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 880;
+
+        rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.0;
+
+        rainSource.connect(filter);
+        filter.connect(rainGain);
+        rainGain.connect(audioCtx.destination);
+        rainSource.start();
+      }
+
+      function playChime() {
+        if (!audioCtx || !audioEnabled) return;
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const freq = notes[Math.floor(Math.random() * notes.length)];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.0);
+      }
+
+      /* Synthesized Firework Rocket Whoosh */
+      function playRocketWhoosh() {
+        if (!audioCtx || !audioEnabled) return;
+        const now = audioCtx.currentTime;
+        const dur = 0.28;
+        const bufSize = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(2200, now + dur);
+        filter.Q.value = 3.2;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      }
+
+      /* Synthesized Firework Boom + Sparkling Crackle */
+      function playFireworkSound(power = 1) {
+        if (!audioCtx || !audioEnabled) return;
+        const now = audioCtx.currentTime;
+
+        // 1. Low-end boom / thump
+        const osc = audioCtx.createOscillator();
+        const boomGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(145 * Math.min(power, 1.2), now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+        boomGain.gain.setValueAtTime(0.2 * Math.min(power, 1.2), now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(boomGain);
+        boomGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+
+        // 2. Sparkling crackle burst
+        const crackleDur = 0.38;
+        const bufSize = Math.floor(audioCtx.sampleRate * crackleDur);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          const env = Math.pow(1 - i / bufSize, 1.8);
+          data[i] = Math.random() > 0.72 ? (Math.random() * 2 - 1) * env : 0;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2600 + Math.random() * 1400, now);
+        bp.Q.value = 1.5;
+
+        const cGain = audioCtx.createGain();
+        cGain.gain.setValueAtTime(0.16 * Math.min(power, 1.15), now);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + crackleDur);
+
+        noise.connect(bp);
+        bp.connect(cGain);
+        cGain.connect(audioCtx.destination);
+        noise.start(now + 0.02);
+      }
+
+      document.getElementById('ctrl-audio').addEventListener('click', () => {
+        initAudio();
+        if (!audioCtx) {
+          showToast('Audio not supported in this browser.');
+          return;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioEnabled = !audioEnabled;
+        rainGain.gain.setTargetAtTime(audioEnabled ? 0.14 : 0.0, audioCtx.currentTime, 0.4);
+        document.getElementById('audio-icon').textContent = audioEnabled ? '🔊' : '🔇';
+        document.getElementById('audio-label').textContent = audioEnabled ? 'Sound On' : 'Sound Off';
+        if (audioEnabled) {
+          playChime();
+          showToast('Ambient rain, chimes & firework sounds enabled');
+        }
+      });
+
+      /* -----------------------------------------
+       * 6. COUNTDOWN TO JAN 1, 2027 00:00:00
+       * ----------------------------------------- */
+      const targetDate = new Date('January 1, 2027 00:00:00').getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMinutes = document.getElementById('cd-minutes');
+      const cdSeconds = document.getElementById('cd-seconds');
+      const cdContainer = document.getElementById('countdown-container');
+      const nyBanner = document.getElementById('newyear-banner');
+
+      function updateCountdown() {
+        const diff = targetDate - Date.now();
+        if (diff <= 0) {
+          cdContainer.classList.add('hidden');
+          nyBanner.classList.remove('hidden');
+          return;
+        }
+        cdDays.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        cdHours.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        cdMinutes.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        cdSeconds.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* -----------------------------------------
+       * 7. CONTROL BAR, BLESSINGS REVEAL & MODAL
+       * ----------------------------------------- */
+      const blessingsSection = document.getElementById('blessings');
+      const btnReadBlessings = document.getElementById('btn-read-blessings');
+      const btnReadBlessingsLabel = document.getElementById('btn-read-blessings-label');
+      const btnReadBlessingsIcon = btnReadBlessings.querySelector('span:first-child');
+
+      function setBlessingsState(unlocked, scroll = false) {
+        blessingsSection.dataset.unlocked = unlocked ? 'true' : 'false';
+        btnReadBlessings.setAttribute('aria-expanded', unlocked ? 'true' : 'false');
+        blessingsSection.setAttribute('aria-hidden', unlocked ? 'false' : 'true');
+
+        if (unlocked) {
+          blessingsSection.classList.add('blessings-unlocked');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              blessingsSection.classList.add('open');
+              blessingsSection.querySelectorAll('.blessings-reveal').forEach((el) => {
+                el.classList.add('visible');
+              });
+            });
+          });
+          if (btnReadBlessingsIcon) btnReadBlessingsIcon.textContent = '✨';
+          if (btnReadBlessingsLabel) btnReadBlessingsLabel.textContent = 'Hide Blessings';
+          if (scroll) {
+            setTimeout(() => {
+              blessingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 140);
+          }
+        } else {
+          blessingsSection.classList.remove('open');
+          blessingsSection.classList.remove('blessings-unlocked');
+          blessingsSection.querySelectorAll('.blessings-reveal').forEach((el) => {
+            el.classList.remove('visible');
+          });
+          if (btnReadBlessingsIcon) btnReadBlessingsIcon.textContent = '🔒';
+          if (btnReadBlessingsLabel) btnReadBlessingsLabel.textContent = 'Read the Blessings';
+        }
+      }
+
+      // Strictly lock blessings on initial load
+      setBlessingsState(false, false);
+
+      btnReadBlessings.addEventListener('click', () => {
+        const isUnlocked = blessingsSection.dataset.unlocked === 'true';
+        setBlessingsState(!isUnlocked, !isUnlocked);
+        showToast(isUnlocked ? 'Blessings tucked away 🔒' : 'Blessings unlocked for Princess ✨');
+      });
+
+      document.getElementById('btn-celebrate-2027').addEventListener('click', () => {
+        fireworksFinale();
+        launchLantern('শুভ নববর্ষ ২০২৭ · Princess ✨');
+        if (blessingsSection.dataset.unlocked === 'true') {
+          blessingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          showToast('Fireworks launched! Tap "Read the Blessings" to unlock them 🎆');
+        }
+      });
+
+      document.getElementById('lantern-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        launchLantern(lanternInput.value.trim());
+        lanternInput.value = '';
+        lanternModal.classList.add('hidden');
+        lanternModal.classList.remove('flex');
+      });
+
+      /* -----------------------------------------
+       * 8. SCROLL REVEAL & 3D TILT CARDS
+       * ----------------------------------------- */
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      document.querySelectorAll('.blessing-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+          const rx = ((y / rect.height) - 0.5) * -7;
+          const ry = ((x / rect.width) - 0.5) * 7;
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+
+      /* -----------------------------------------
+       * 9. CRIMSON WAX-SEALED ENVELOPE
+       * ----------------------------------------- */
+      const envelope = document.getElementById('envelope');
+      const letterContent = document.getElementById('letter-content');
+      let envelopeOpened = false;
+
+      function openEnvelope() {
+        if (envelopeOpened) return;
+        envelopeOpened = true;
+        envelope.classList.add('opened');
+        letterContent.classList.add('revealed');
+
+        const rect = envelope.getBoundingClientRect();
+        launchPetalShower(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        launchFirework(rect.left + rect.width * 0.3, rect.top, 0.9);
+        setTimeout(() => launchFirework(rect.left + rect.width * 0.7, rect.top, 0.9), 260);
+      }
+
+      envelope.addEventListener('click', openEnvelope);
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      document.getElementById('btn-sparkle-again').addEventListener('click', (e) => {
+        const rect = e.target.getBoundingClientRect();
+        launchPetalShower(rect.left + rect.width / 2, rect.top);
+        fireworksFinale();
+      });
+
+      /* Start */
+      resizeCanvas();
+      animate();
+      setTimeout(() => launchFirework(width * 0.28, height * 0.28, 0.9), 650);
+      setTimeout(() => launchFirework(width * 0.72, height * 0.24, 1.0), 1150);
+    })();
+  </script>
+</body>
+</html>
