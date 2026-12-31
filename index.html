@@ -140,13 +140,28 @@
       padding-bottom: 0 !important;
     }
 
-    .blessings-collapsible.blessings-unlocked.open {
+    .blessings-collapsible.blessings-unlocked {
       display: block;
+    }
+
+    .blessings-collapsible.blessings-unlocked.open {
       max-height: 2200px;
       opacity: 1;
       transform: translateY(0);
       padding-top: 6rem !important;
       padding-bottom: 6rem !important;
+    }
+
+    .blessings-reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .blessings-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Scroll reveal */
@@ -882,6 +897,28 @@
         }
       }
 
+      function launchPetalShower(x, y) {
+        const petalPalette = ['#e8b4bc', '#c93b52', '#f3c98b', '#fda4af', '#fff1f2'];
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.6 + Math.random() * 4.2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            life: 1,
+            decay: 0.006 + Math.random() * 0.007,
+            size: 5 + Math.random() * 5,
+            color: petalPalette[Math.floor(Math.random() * petalPalette.length)],
+            gravity: 0.032,
+            type: 'petal',
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.14,
+          });
+        }
+      }
+
       /* -----------------------------------------
        * 3. RENDER LOOP
        * ----------------------------------------- */
@@ -1318,12 +1355,59 @@
         }
       });
 
+      /* Rain intensity toggle */
+      const ctrlRain = document.getElementById('ctrl-rain');
+      const rainLabel = document.getElementById('rain-label');
+      ctrlRain.addEventListener('click', () => {
+        rainMode = (rainMode + 1) % rainModes.length;
+        rainLabel.textContent = rainModes[rainMode].label;
+        initRain();
+        if (rainGain && audioEnabled && audioCtx) {
+          const targetVol = rainMode === 0 ? 0.14 : rainMode === 1 ? 0.22 : 0.02;
+          rainGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.3);
+        }
+        showToast(rainModes[rainMode].label);
+      });
+
+      /* Firework launch button */
+      document.getElementById('ctrl-firework').addEventListener('click', () => {
+        fireworksFinale();
+        showToast('Fireworks launched! 🎆');
+      });
+
+      /* Blessing Lantern Modal */
+      const lanternModal = document.getElementById('lantern-modal');
+      const lanternInput = document.getElementById('lantern-input');
+      const ctrlLantern = document.getElementById('ctrl-lantern');
+      const lanternClose = document.getElementById('lantern-close');
+
+      function openLanternModal() {
+        lanternModal.classList.remove('hidden');
+        lanternModal.classList.add('flex');
+        setTimeout(() => lanternInput.focus(), 80);
+      }
+
+      function closeLanternModal() {
+        lanternModal.classList.add('hidden');
+        lanternModal.classList.remove('flex');
+      }
+
+      ctrlLantern.addEventListener('click', openLanternModal);
+      lanternClose.addEventListener('click', closeLanternModal);
+      lanternModal.addEventListener('click', (e) => {
+        if (e.target === lanternModal) closeLanternModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lanternModal.classList.contains('hidden')) {
+          closeLanternModal();
+        }
+      });
+
       document.getElementById('lantern-form').addEventListener('submit', (e) => {
         e.preventDefault();
         launchLantern(lanternInput.value.trim());
         lanternInput.value = '';
-        lanternModal.classList.add('hidden');
-        lanternModal.classList.remove('flex');
+        closeLanternModal();
       });
 
       /* -----------------------------------------
